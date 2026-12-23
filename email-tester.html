@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MailFlow - Email Tester</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #f1f5f9;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            background: white;
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+        }
+
+        h2 {
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            color: #334155;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            margin-bottom: 18px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus,
+        textarea:focus {
+            border-color: #2563eb;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 110px;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        button:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        #result {
+            margin-top: 18px;
+            padding: 12px;
+            border-radius: 7px;
+            font-size: 14px;
+            display: none;
+            overflow-wrap: anywhere;
+        }
+
+        .success {
+            display: block !important;
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .error {
+            display: block !important;
+            background: #fee2e2;
+            color: #991b1b;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h2>MailFlow Email Tester</h2>
+        <p class="subtitle">Test your API Key and send an email.</p>
+
+        <form id="emailForm">
+
+            <label>API Key</label>
+            <input type="password" id="apiKey" placeholder="Enter your API Key" required />
+
+            <label>Receiver Email</label>
+            <input type="email" id="email" placeholder="example@gmail.com" required />
+
+            <label>Subject</label>
+            <input type="text" id="subject" placeholder="Enter email subject" required />
+
+            <label>Message</label>
+            <textarea id="content" placeholder="Enter your message" required></textarea>
+
+            <button type="submit" id="sendBtn">
+                Send Test Email
+            </button>
+
+        </form>
+
+        <div id="result"></div>
+
+    </div>
+
+    <script>
+        const API_URL = "http://localhost:5000/api/v1/email/send-one";
+
+        const emailForm = document.getElementById("emailForm");
+        const sendBtn = document.getElementById("sendBtn");
+        const result = document.getElementById("result");
+
+        emailForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const apiKey = document.getElementById("apiKey").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const subject = document.getElementById("subject").value.trim();
+            const content = document.getElementById("content").value.trim();
+
+            result.className = "";
+            result.style.display = "none";
+
+            sendBtn.disabled = true;
+            sendBtn.textContent = "Sending...";
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${apiKey}`
+                    },
+
+                    body: JSON.stringify({
+                        email,
+                        subject,
+                        content
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message || "Email sending failed");
+                }
+
+                result.className = "success";
+                result.textContent = "Success: " + data.message;
+
+                emailForm.reset();
+
+            } catch (error) {
+                result.className = "error";
+                result.textContent = "Error: " + error.message;
+            } finally {
+                sendBtn.disabled = false;
+                sendBtn.textContent = "Send Test Email";
+            }
+        });
+    </script>
+
+</body>
+
+</html>
